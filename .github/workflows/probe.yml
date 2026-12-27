@@ -17,11 +17,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Reuse KTibow's attested OpenRouter baseline
+        run: |
+          mkdir -p results
+          curl -sSL -o genuine.tar.gz https://github.com/KTibow/crowllm-results/releases/download/probe-51857035888/genuine.tar.gz
+          echo "8ecc00b8d52a4a2e02cf6b131e725f7e566654a9a6c6fbb86ca65b751a47abf1  genuine.tar.gz" | sha256sum -c -
+          tar -xzf genuine.tar.gz -C results
+
       - name: Ask every model to copy the glitch tokens
         run: python3 probe.py
         env:
           CROWLLM_KEY: ${{ secrets.CROWLLM_KEY }}
-          OPENROUTER_KEY: ${{ secrets.OPENROUTER_KEY }}
           ONLY: ${{ inputs.only }}
 
       - name: Keep the answers even if a later step fails
