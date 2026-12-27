@@ -220,7 +220,11 @@ if __name__ == "__main__":
     # CrowLLM limits requests per model, so each model is asked one request at a time, 4 models side by side.
     with ThreadPoolExecutor(4) as pool:
         sold = dict(pool.map(ask_crowllm, models))
-    with ThreadPoolExecutor(4) as pool:
-        genuine = dict(pool.map(ask_genuine, sorted(set(genuine_of.values()))))
+    genuine = {}
+    for slug in sorted(set(genuine_of.values())):
+        path = f"results/genuine/{slug.replace('/', '_').replace(':', '_')}.json"
+        if os.path.exists(path):
+            with open(path) as f:
+                genuine[slug] = json.load(f)["requests"]
 
     summarize(json.loads(catalogue["response_body"])["data"], genuine_of, sold, genuine)
